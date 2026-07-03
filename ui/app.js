@@ -7,7 +7,7 @@ function sleep(ms) {
 let nextRpcId = 1;
 const pendingRpc = new Map();
 
-const RPC_TIMEOUT_MS = 900;
+const RPC_TIMEOUT_MS = 1500;
 
 iina.onMessage("rpcResult", ({ id, res } = {}) => {
   if (id == null) return;
@@ -909,6 +909,7 @@ function renderContextualUI() {
 async function setRole(role) {
   const res = await rpc.$setTrackRole(activeTrackId, role === "secondary" ? "secondary" : "primary");
   if (res?.error) {
+    setStatus("Failed to select subtitle track", res.error);
     iina.postMessage("error", res.error);
     return;
   }

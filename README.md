@@ -1,6 +1,9 @@
 # Subtitle Manager
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
+Subtitle Manager is now available — may it serve you well.  
+Happy watching, and happy subtitling!
+
 Subtitle Manager is an IINA plugin for browsing subtitle cues, adjusting subtitle sync, and copying subtitle lines with timestamps. It provides the same subtitle management UI in both the IINA sidebar and a detachable standalone window.
 
 ## Features

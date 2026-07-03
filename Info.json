@@ -1,7 +1,7 @@
 {
   "name": "Subtitle Manager",
   "identifier": "io.iina.subtitle-manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Browse, sync, and copy subtitles with timestamps.",
   "author": {
     "name": "Subtitle Manager Plugin"

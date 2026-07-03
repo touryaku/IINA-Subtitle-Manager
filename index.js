@@ -39,7 +39,7 @@ try {
 }
 
 const UI_FILE = "ui/index.html";
-const PLUGIN_VERSION = "1.0.0";
+const PLUGIN_VERSION = "1.0.1";
 
 // Debug flag (development only).
 // When true, additional diagnostics are exposed in the plugin menu.
@@ -762,14 +762,12 @@ function registerRpc(rpc, view, kind) {
     }
   };
 
-  rpc.$setTrackRole = (trackId, role) => {
+  rpc.$setTrackRole = async (trackId, role) => {
     const id = normalizeTrackId(trackId);
     if (!id) return { error: "Invalid track id" };
-    if (role === "secondary") {
-      safeSet("secondary-sid", id);
-    } else {
-      safeSet("sid", id);
-    }
+    const prop = role === "secondary" ? "secondary-sid" : "sid";
+    const res = await setSubtitleTrackSelection(prop, id);
+    if (res?.error) return res;
     // Invalidate any cached export attempt for embedded tracks.
     cueCacheByTrackId.delete(id);
     return buildState();
@@ -975,17 +973,48 @@ function safeGetFlag(prop) {
 function safeSet(prop, value) {
   try {
     mpv.set(prop, value);
+    return true;
   } catch (err) {
     console.error(`mpv.set failed for ${prop}: ${err?.toString?.() ?? err}`);
+    return false;
   }
 }
 
 function safeCommand(name, args) {
   try {
     mpv.command(name, Array.isArray(args) ? args : []);
+    return true;
   } catch (err) {
     console.error(`mpv.command failed for ${name}: ${err?.toString?.() ?? err}`);
+    return false;
   }
+}
+
+async function setSubtitleTrackSelection(prop, id) {
+  const expected = normalizeTrackId(id);
+  if (!expected) return { error: "Invalid track id" };
+
+  if (safeSet(prop, expected) && (await waitForTrackSelection(prop, expected))) {
+    return { ok: true };
+  }
+
+  // Some mpv/IINA builds are stricter about property value shape. Retry through mpv's command path.
+  if (safeCommand("set", [prop, String(expected)]) && (await waitForTrackSelection(prop, expected))) {
+    return { ok: true };
+  }
+
+  const current = safeGetNative(prop);
+  return {
+    error: `Failed to set ${prop} to ${expected}; current value is ${String(current ?? "none")}`,
+  };
+}
+
+async function waitForTrackSelection(prop, expected) {
+  for (let i = 0; i < 8; i++) {
+    if (normalizeTrackId(safeGetNative(prop)) === expected) return true;
+    await sleep(50);
+  }
+  return false;
 }
 
 function numberOrNull(v) {
